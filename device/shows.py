@@ -8,9 +8,10 @@ import random
 
 FRAME_MS = 25
 SHOWS = ("shockwave", "fireworks", "lasers", "flood", "vortex", "disco", "equalizer", "aurora",
-         "rain", "comet", "flip")
+         "rain", "comet", "flip", "snake")
 RING = (0, 1, 2, 3, 7, 11, 15, 14, 13, 12, 8, 4)  # keys round the outside
 CORE = (5, 6, 10, 9)                              # and round the middle
+PATH = (0, 1, 2, 3, 7, 6, 5, 9, 10, 11, 15, 14, 13, 12, 8, 4)  # a loop through every key
 VIVID = ((255, 0, 30), (255, 70, 0), (255, 170, 0), (120, 255, 0), (0, 255, 50), (0, 255, 190),
          (0, 140, 255), (30, 30, 255), (130, 0, 255), (255, 0, 200))
 # How far apart two keys are, 32 to a key, and one turn of a sine wave in 64 steps
@@ -32,7 +33,7 @@ class Show:
         self.rest = list(colours)  # what each key glows with when nothing is happening
         self.waves, self.pops = [], []
         # how much light is left after each frame, out of 256
-        self.keep = {"shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "comet": 205, "flip": 256, "aurora": 240}[self.name]
+        self.keep = {"shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "comet": 205, "flip": 256, "snake": 150, "aurora": 240}[self.name]
 
     def press(self, i, now):
         self.r[i] = self.g[i] = self.b[i] = 255
@@ -64,7 +65,7 @@ class Show:
 
     def beat(self):
         self.pulse = 255
-        if self.name == "vortex":
+        if self.name in ("vortex", "snake"):
             self.energy = min(255, self.energy + 45)
         elif self.name == "disco":
             self.shuffle(8)
@@ -244,3 +245,14 @@ class Show:
             g[i] += ((cg * power >> 8) - g[i]) * 100 >> 8
             b[i] += ((cb * power >> 8) - b[i]) * 100 >> 8
         return 0
+
+    def snake(self, now):
+        # It crawls through every key, and gets longer and faster the more you play.
+        self.spin = spin = (self.spin + 3 + (self.energy >> 4)) & 511  # 32 to a key
+        size = 3 + (self.energy >> 5)
+        for n in range(size):
+            i = PATH[((spin >> 5) - n) & 15]
+            k = 255 - n * 200 // size
+            cr, cg, cb = (255, 255, 255) if n == 0 else self.colours[i]
+            self.r[i], self.g[i], self.b[i] = max(self.r[i], cr * k >> 8), max(self.g[i], cg * k >> 8), max(self.b[i], cb * k >> 8)
+        return 5

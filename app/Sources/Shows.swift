@@ -22,9 +22,9 @@ final class LightShow {
     static let all: [(id: String, name: String)] = [
         ("shockwave", "Shockwave"), ("fireworks", "Fireworks"), ("lasers", "Lasers"), ("flood", "Flood"),
         ("vortex", "Vortex"), ("disco", "Disco"), ("equalizer", "Equalizer"), ("aurora", "Aurora"),
-        ("rain", "Rain"), ("comet", "Comet"), ("flip", "Flip"),
+        ("rain", "Rain"), ("comet", "Comet"), ("flip", "Flip"), ("snake", "Snake"),
     ]
-    private static let ring = [0, 1, 2, 3, 7, 11, 15, 14, 13, 12, 8, 4], core = [5, 6, 10, 9]
+    private static let ring = [0, 1, 2, 3, 7, 11, 15, 14, 13, 12, 8, 4], core = [5, 6, 10, 9], path = [0, 1, 2, 3, 7, 6, 5, 9, 10, 11, 15, 14, 13, 12, 8, 4]
     private static let vivid = [(255, 0, 30), (255, 70, 0), (255, 170, 0), (120, 255, 0), (0, 255, 50), (0, 255, 190), (0, 140, 255), (30, 30, 255), (130, 0, 255), (255, 0, 200)]
         .map { RGB(r: $0.0, g: $0.1, b: $0.2) }
     private static func gap(_ p: Int, _ i: Int) -> Int {
@@ -33,7 +33,7 @@ final class LightShow {
     }
     private static let near: [[Int]] = (0..<16).map { p in (0..<16).map { gap(p, $0) } }
     private static let wave = (0..<64).map { Int(127.5 + 127.5 * sin(Double($0) * .pi / 32)) }
-    private static let lasting = ["shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "comet": 205, "flip": 256, "aurora": 240]
+    private static let lasting = ["shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "comet": 205, "flip": 256, "snake": 150, "aurora": 240]
 
     private struct Wave { let key: Int; var start: Int; let colour: RGB; var done: Int; var line: [(Int, Int)] = [] }
     private var r = [Int](repeating: 0, count: 16), g = [Int](repeating: 0, count: 16), b = [Int](repeating: 0, count: 16)
@@ -79,7 +79,7 @@ final class LightShow {
 
     func beat() {
         pulse = 255
-        if name == "vortex" { energy = min(255, energy + 45) }
+        if name == "vortex" || name == "snake" { energy = min(255, energy + 45) }
         if name == "disco" { shuffle(8) }
         if name == "flip" { spin += 1 }
     }
@@ -201,6 +201,12 @@ final class LightShow {
                 r[i] += of(of(c.r, power) - r[i], 100); g[i] += of(of(c.g, power) - g[i], 100); b[i] += of(of(c.b, power) - b[i], 100)
             }
             return 0
+        case "snake":
+            // It crawls through every key, and gets longer and faster the more you play.
+            spin = (spin + 3 + (energy >> 4)) & 511          // 32 to a key
+            let size = 3 + (energy >> 5)
+            for n in 0..<size { let i = Self.path[((spin >> 5) - n) & 15]; light(i, n == 0 ? .white : colours[i], 255 - n * 200 / size) }
+            return 5
         default:
             spread(now, slow: 2, life: 700)
             return 16
