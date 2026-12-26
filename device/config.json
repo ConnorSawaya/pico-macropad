@@ -1,0 +1,243 @@
+{
+ "version": 1,
+ "brightness": 6,
+ "effect": "static",
+ "speed": 4,
+ "fade": true,
+ "pressed": "#FFFFFF",
+ "sleep_min": 0,
+ "hold_ms": 400,
+ "spotlight_ms": 700,
+ "rotate": 0,
+ "natural": true,
+ "layers": [
+  {
+   "name": "Main",
+   "keys": [
+    {
+     "name": "Copy",
+     "color": "#003CFF",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       227,
+       6
+      ]
+     },
+     "hold": {
+      "type": "keys",
+      "codes": [
+       227,
+       27
+      ]
+     }
+    },
+    {
+     "name": "Paste",
+     "color": "#003CFF",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       227,
+       25
+      ]
+     },
+     "hold": {
+      "type": "keys",
+      "codes": [
+       227,
+       43
+      ]
+     }
+    },
+    {
+     "name": "Undo",
+     "color": "#003CFF",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       227,
+       29
+      ]
+     },
+     "hold": {
+      "type": "keys",
+      "codes": [
+       227,
+       225,
+       29
+      ]
+     }
+    },
+    {
+     "name": "Screenshot",
+     "color": "#003CFF",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       227,
+       225,
+       33
+      ]
+     },
+     "hold": {
+      "type": "keys",
+      "codes": [
+       224,
+       227,
+       20
+      ]
+     }
+    },
+    {
+     "name": "Previous",
+     "color": "#A000FF",
+     "tap": {
+      "type": "media",
+      "code": 182
+     },
+     "hold": {
+      "type": "media",
+      "code": 234,
+      "repeat": true
+     }
+    },
+    {
+     "name": "Play / Pause",
+     "color": "#A000FF",
+     "tap": {
+      "type": "media",
+      "code": 205
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Next",
+     "color": "#A000FF",
+     "tap": {
+      "type": "media",
+      "code": 181
+     },
+     "hold": {
+      "type": "media",
+      "code": 233,
+      "repeat": true
+     }
+    },
+    {
+     "name": "Mute",
+     "color": "#A000FF",
+     "tap": {
+      "type": "media",
+      "code": 226
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Brave",
+     "color": "#00C828",
+     "tap": {
+      "type": "app",
+      "name": "Brave Browser"
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Ghostty",
+     "color": "#00C828",
+     "tap": {
+      "type": "app",
+      "name": "Ghostty"
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Claude",
+     "color": "#00C828",
+     "tap": {
+      "type": "app",
+      "name": "Claude"
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "VS Code",
+     "color": "#00C828",
+     "tap": {
+      "type": "app",
+      "name": "Visual Studio Code"
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Save",
+     "color": "#FF5A00",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       227,
+       22
+      ]
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Find",
+     "color": "#FF5A00",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       227,
+       9
+      ]
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Comment",
+     "color": "#FF5A00",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       227,
+       56
+      ]
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Run",
+     "color": "#FF5A00",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       227,
+       21
+      ]
+     },
+     "hold": {
+      "type": "none"
+     }
+    }
+   ]
+  }
+ ]
+}

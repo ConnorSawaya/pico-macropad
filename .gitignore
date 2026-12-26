@@ -1,0 +1,7 @@
+__pycache__/
+.DS_Store
+app/build.noindex/
+backups/
+# downloaded by vendor/get.sh
+vendor/*
+!vendor/get.sh
