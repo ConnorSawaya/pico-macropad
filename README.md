@@ -89,6 +89,7 @@ See [`case/`](case).
 
 - [Make your own sounds and light shows](docs/make-your-own.md), with an example of each
 - [How the pad and the app talk](docs/usb.md), for writing your own app
+- [The keypad's pins and sizes](docs/hardware.md), for your own firmware or case
 
 ## How it works
 
