@@ -8,7 +8,7 @@ import random
 
 FRAME_MS = 25
 SHOWS = ("shockwave", "fireworks", "lasers", "flood", "vortex", "disco", "equalizer", "aurora",
-         "rain", "comet")
+         "rain", "comet", "flip")
 RING = (0, 1, 2, 3, 7, 11, 15, 14, 13, 12, 8, 4)  # keys round the outside
 CORE = (5, 6, 10, 9)                              # and round the middle
 VIVID = ((255, 0, 30), (255, 70, 0), (255, 170, 0), (120, 255, 0), (0, 255, 50), (0, 255, 190),
@@ -32,7 +32,7 @@ class Show:
         self.rest = list(colours)  # what each key glows with when nothing is happening
         self.waves, self.pops = [], []
         # how much light is left after each frame, out of 256
-        self.keep = {"shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "comet": 205, "aurora": 240}[self.name]
+        self.keep = {"shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "comet": 205, "flip": 256, "aurora": 240}[self.name]
 
     def press(self, i, now):
         self.r[i] = self.g[i] = self.b[i] = 255
@@ -45,6 +45,8 @@ class Show:
             self.pops = sorted(self.pops)[-50:]
         elif name == "disco":
             self.shuffle(16)
+        elif name == "flip":
+            self.spin += 1
         elif name == "lasers":
             line = []
             for k in range(16):
@@ -66,6 +68,8 @@ class Show:
             self.energy = min(255, self.energy + 45)
         elif self.name == "disco":
             self.shuffle(8)
+        elif self.name == "flip":
+            self.spin += 1
 
     def shuffle(self, n):
         for _ in range(n):
@@ -231,3 +235,12 @@ class Show:
         if self.waves and now - self.waves[0][1] > 400:
             self.waves.pop(0)
         return 12
+
+    def flip(self, now):
+        r, g, b, power = self.r, self.g, self.b, 110 + (self.energy * 145 >> 8)
+        for i in range(16):  # a checkerboard that swaps its two colours with every key and beat
+            cr, cg, cb = self.colours[12 if (i % 4 + i // 4 + self.spin) & 1 else 3]
+            r[i] += ((cr * power >> 8) - r[i]) * 100 >> 8
+            g[i] += ((cg * power >> 8) - g[i]) * 100 >> 8
+            b[i] += ((cb * power >> 8) - b[i]) * 100 >> 8
+        return 0

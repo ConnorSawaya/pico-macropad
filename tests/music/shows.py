@@ -4,7 +4,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "device"))
 import shows
 colours = [(i * 16, 255 - i * 15, i * 53 % 256) for i in range(16)]
-for name in ["shockwave", "lasers", "flood", "vortex", "equalizer", "aurora", "rain", "comet"]:
+for name in ["shockwave", "lasers", "flood", "vortex", "equalizer", "aurora", "rain", "comet", "flip"]:
     s = shows.Show(name, colours); down = [False] * 16
     for n in range(240):
         now = 100_000 + n * 25

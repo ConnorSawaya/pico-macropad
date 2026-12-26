@@ -22,7 +22,7 @@ final class LightShow {
     static let all: [(id: String, name: String)] = [
         ("shockwave", "Shockwave"), ("fireworks", "Fireworks"), ("lasers", "Lasers"), ("flood", "Flood"),
         ("vortex", "Vortex"), ("disco", "Disco"), ("equalizer", "Equalizer"), ("aurora", "Aurora"),
-        ("rain", "Rain"), ("comet", "Comet"),
+        ("rain", "Rain"), ("comet", "Comet"), ("flip", "Flip"),
     ]
     private static let ring = [0, 1, 2, 3, 7, 11, 15, 14, 13, 12, 8, 4], core = [5, 6, 10, 9]
     private static let vivid = [(255, 0, 30), (255, 70, 0), (255, 170, 0), (120, 255, 0), (0, 255, 50), (0, 255, 190), (0, 140, 255), (30, 30, 255), (130, 0, 255), (255, 0, 200)]
@@ -33,7 +33,7 @@ final class LightShow {
     }
     private static let near: [[Int]] = (0..<16).map { p in (0..<16).map { gap(p, $0) } }
     private static let wave = (0..<64).map { Int(127.5 + 127.5 * sin(Double($0) * .pi / 32)) }
-    private static let lasting = ["shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "comet": 205, "aurora": 240]
+    private static let lasting = ["shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "comet": 205, "flip": 256, "aurora": 240]
 
     private struct Wave { let key: Int; var start: Int; let colour: RGB; var done: Int; var line: [(Int, Int)] = [] }
     private var r = [Int](repeating: 0, count: 16), g = [Int](repeating: 0, count: 16), b = [Int](repeating: 0, count: 16)
@@ -60,6 +60,7 @@ final class LightShow {
             for (n, s) in spots.enumerated() { pops.append((now + 50 + n * 42 + .random(in: 0...30), s.1, n % 4 == 3 ? .white : Self.vivid.randomElement()!)) }
             pops = Array(pops.sorted { $0.at < $1.at }.suffix(50))
         case "disco": shuffle(16)
+        case "flip": spin += 1
         case "lasers":
             var w = Wave(key: i, start: now, colour: colours[i], done: 0)
             for k in 0..<16 where k != i {
@@ -80,6 +81,7 @@ final class LightShow {
         pulse = 255
         if name == "vortex" { energy = min(255, energy + 45) }
         if name == "disco" { shuffle(8) }
+        if name == "flip" { spin += 1 }
     }
 
     private func shuffle(_ n: Int) { for _ in 0..<n { rest[.random(in: 0..<16)] = Self.vivid.randomElement()! } }
@@ -192,6 +194,13 @@ final class LightShow {
             }
             if let first = waves.first, now - first.start > 400 { waves.removeFirst() }
             return 12
+        case "flip":
+            let power = 110 + of(energy, 145)
+            for i in 0..<16 {                                                       // a checkerboard that swaps its two colours with every key and beat
+                let c = colours[(i % 4 + i / 4 + spin) & 1 == 1 ? 12 : 3]
+                r[i] += of(of(c.r, power) - r[i], 100); g[i] += of(of(c.g, power) - g[i], 100); b[i] += of(of(c.b, power) - b[i], 100)
+            }
+            return 0
         default:
             spread(now, slow: 2, life: 700)
             return 16
