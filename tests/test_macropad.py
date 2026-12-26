@@ -178,7 +178,7 @@ assert f"@@crc {binascii.crc32(json.dumps(DEFAULT).encode())}" in log
 pathlib.Path("config.bak").write_text(json.dumps(DEFAULT))
 assert play(TAP, cfg="{")[0] == [(CMD, 6)]; os.remove("config.bak")
 # the app checks in all the time: junk ahead of one hello only lasts until the next, and it doesn't keep the lights on
-s, log = play((8, 3, 3.1), msgs=[(.5, '@@rea{"cmd": "hello"}'), (2, {"cmd": "hello"})]); assert s == [] and "@@hi" in log and any(l.startswith("@@open") for l in log)
+s, log = play((8, 3, 3.1), msgs=[(.5, '@@rea{"cmd": "hello"}'), (2, {"cmd": "hello"})]); assert s == [] and "@@hi 2" in log and any(l.startswith("@@open") for l in log)
 play(cfg=with_(sleep_min=.05), msgs=[(t, {"cmd": "hello"}) for t in range(1, 8)]); assert frames[-1][0] < 3.2 and frames[-1][1][5:8] == b"\0\0\0"
 # a damaged settings file still starts
 s, log = play(TAP, cfg='{"layers": ['); assert s == [] and "@@ready" in log and log[0].startswith("@@error")
@@ -221,6 +221,18 @@ assert play((5, 4, 4.1), msgs=hi + [tune(1)], unplug=3)[0] == [0xCD]
 s, log = play((0, 1, 1.1), cfg=with_({"type": "music"}, none), msgs=hi); assert '@@open {"type": "music"}' in log
 s, log = play((0, 1, 1.1), (5, 3, 3.1), cfg=with_({"type": "music"}, none)); assert s == [0xCD] and any("app running" in l for l in log)
 s, log = play((0, 3, 3.1), msgs=[(1, {"cmd": "music", "on": True, "show": "disco", "colors": ["#0000FF"]})]); assert s == [(CMD, 6)] and any(l.startswith("@@error") for l in log)
+# on Windows the pad opens things through the Start menu and the Run box, with or without the web app
+def win(tap): return with_(tap, none, system="windows")
+RUN = (CMD, 0x15)
+for msgs in ([], [(.2, {"cmd": "hello", "open": False})]):
+    for tap, want in (({"type": "app", "name": "Notepad"}, [(CMD,), "Notepad", (ENTER,)]), ({"type": "url", "url": "example.com/a"}, [RUN, "https://example.com/a", (ENTER,)]),
+                      ({"type": "url", "url": "http://localhost:3000"}, [RUN, "http://localhost:3000", (ENTER,)]), ({"type": "url", "url": "mailto:me@example.com"}, [RUN, "mailto:me@example.com", (ENTER,)]),
+                      ({"type": "file", "path": "C:\\My files\\a.txt"}, [RUN, '"C:\\My files\\a.txt"', (ENTER,)]), ({"type": "keys", "codes": [0xE0, 6]}, [(0xE0, 6)])):
+        s, log = play(TAP, cfg=win(tap), msgs=msgs); assert s == want and not any(l.startswith("@@open") for l in log), (s, want)
+assert play((8, 1, 1.1), msgs=[(.2, {"cmd": "hello", "open": False})])[0] == [(CMD, SPACE), "Brave Browser", (ENTER,)]       # a Mac with the web app
+s, log = play(TAP, cfg=win({"type": "music"}), msgs=[(.2, {"cmd": "hello", "open": False})]); assert s == [] and '@@open {"type": "music"}' in log   # the web app can do music mode
+s, log = play(TAP, cfg=win({"type": "shortcut", "name": "x"})); assert s == [] and any("app running" in l for l in log)
+s, log = play(TAP, msgs=[(.2, {"cmd": "set", "top": {"system": "windows"}}), (.4, {"cmd": "key", "l": 0, "k": 0, "v": {"color": "#000000", "tap": {"type": "app", "name": "Edge"}, "hold": none}})]); assert s == [(CMD,), "Edge", (ENTER,)]
 # still exact after 60 days plugged in
 START = 60 * 86400.0
 assert play(HOLD)[0] == [(CMD, 27)] and play(TAP)[0] == [(CMD, 6)]

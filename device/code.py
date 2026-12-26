@@ -1,22 +1,22 @@
 """16-key macro pad: Raspberry Pi Pico + Pimoroni Pico RGB Keypad Base.
 
-Settings live in config.json, normally written by the Macro Pad Mac app.
+Settings live in config.json, normally written by the Macro Pad app (a Mac app, or a web page for Windows and Linux).
 The app also talks to this program over the USB serial console, one line at a time:
   app -> pad, JSON:
-    hello (every few seconds while the app runs), get, check, test {on}, layer {layer}
+    hello {open} (every few seconds while the app runs; open false: it can't open things), get, check, test {on}, layer {layer}
     key {l, k, v}            one key's new settings
     set {top, names}         new settings outside the keys (lights, timing), layer names
     begin {top}, part {layer} for each layer, end     a whole new layout
     music {on, show, colors} music mode: keys only report presses, and the lights put on a show (shows.py)
     beat, eq {v}, hit {k}    for the show: the beat, how loud four bands are (0-255), a note the app played itself
   pad -> app, lines starting with @@ :
-    ready, hi (answers hello), down, up, layer, open, crc, ok, error
+    ready, hi {version} (answers hello), down, up, layer, open, crc, ok, error
     music off (all four corner keys were held), music next (the four middle ones were)
     cfg (the settings outside the keys), cfgl (a layer) for each layer, cfgend
 
 Whole layouts go in pieces, and the old one is dropped first: two big ones don't fit in the Pico's memory.
-While the app is running it opens apps, files and websites itself, which is instant.
-Without it the pad types the name into Spotlight instead.
+While the Mac app is running it opens apps, files and websites itself, which is instant.
+Otherwise the pad types the name: into Spotlight on a Mac, into the Start menu or the Run box on Windows.
 """
 import binascii
 import gc
@@ -39,6 +39,7 @@ from adafruit_hid.mouse import Mouse
 
 supervisor.set_next_code_file("code.py", reload_on_error=True)  # start again if anything ever goes wrong
 
+VERSION = 2  # goes up when an app needs something new from this program
 BUTTONS_ADDR = 0x20  # TCA9555 I/O expander, buttons are active low
 # Times are whole milliseconds: CircuitPython's float clock moves in 30 ms steps after a day and 250 ms after a week.
 REPEAT_MS = 120
@@ -114,6 +115,7 @@ class Pad:
             "sleep": int(cfg.get("sleep_min", 0) * 60_000),
             "hold": int(cfg.get("hold_ms", 400)),
             "spotlight": cfg.get("spotlight_ms", 700) / 1000,
+            "windows": cfg.get("system") == "windows",
             "wiring": [rotated(i, cfg.get("rotate", 0)) for i in range(16)],
         }
         for name, value in new.items():
@@ -236,8 +238,18 @@ def set_layer(n):
     say("layer", layer)
 
 
-def spotlight(text):
-    keyboard.send(Keycode.COMMAND, Keycode.SPACE)
+def type_open(kind, text):
+    """Open something by typing its name where the computer looks for things."""
+    if not pad.windows:
+        keyboard.send(Keycode.COMMAND, Keycode.SPACE)  # Spotlight
+    elif kind == "app":
+        keyboard.send(Keycode.GUI)  # the Start menu
+    else:
+        keyboard.send(Keycode.GUI, Keycode.R)  # the Run box: it wants whole addresses, and quotes round spaces
+        if kind == "file":
+            text = '"' + text + '"'
+        elif "://" not in text and not text.startswith("mailto:"):
+            text = "https://" + text
     time.sleep(pad.spotlight)
     layout.write(text)
     time.sleep(pad.spotlight)
@@ -265,12 +277,12 @@ def run(action):
         else:  # 1 left, 2 right, 4 middle
             mouse.click(code)
     elif kind in ("app", "url", "file", "shortcut", "music"):
-        if host:
+        if host and (opens or kind == "music"):
             say("open", json.dumps(action))
-        elif kind in ("file", "shortcut", "music"):
+        elif kind in ("shortcut", "music") or kind == "file" and not pad.windows:
             raise ValueError("this key needs the Macro Pad app running")
         else:
-            spotlight(action["name"] if kind == "app" else action["url"])
+            type_open(kind, action[{"app": "name", "url": "url", "file": "path"}[kind]])
     elif kind == "layer":
         n = action.get("layer", -1)
         set_layer(layer + 1 if n < 0 else n)
@@ -313,7 +325,7 @@ def advance():
 
 def command(line):
     """Handle one line from the Mac app."""
-    global cfg, pad, testing, layer, arriving
+    global cfg, pad, testing, layer, arriving, opens
     try:
         msg = json.loads(line.decode())
         line = None
@@ -321,7 +333,8 @@ def command(line):
         if cmd == "hello":
             if not host:
                 set_host(True)
-            say("hi")
+            opens = bool(msg.get("open", True))
+            say("hi", VERSION)
         elif cmd == "check":
             say("crc", stored_crc())
         elif cmd == "get":
@@ -453,7 +466,8 @@ def serve():
 
 cfg, pad = load()
 layer = 0
-host = False             # Mac app is connected and will open things for us
+host = False             # the app is connected
+opens = True             # and will open things for us, which a web page can't
 testing = False          # app's test mode: report presses, run nothing
 was = [False] * 16
 released = [-10_000] * 16

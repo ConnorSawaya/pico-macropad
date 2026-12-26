@@ -130,6 +130,7 @@ struct Config: Codable {
     var spotlight_ms = 700
     var rotate = 0
     var natural = true   // the Mac's "natural scrolling", which turns the wheel round
+    var system = "mac"   // how the pad opens things by itself: "windows" is for the web app
     var layers = [Layer(name: "Main")]
 
     var json: Data { Self.encode(self) }
@@ -143,11 +144,11 @@ struct Config: Codable {
     /// Everything outside the layers.
     struct Top: Encodable {
         let version: Int, brightness: Int, effect: String, speed: Double, fade: Bool, pressed: String
-        let sleep_min: Double, hold_ms: Int, spotlight_ms: Int, rotate: Int, natural: Bool
+        let sleep_min: Double, hold_ms: Int, spotlight_ms: Int, rotate: Int, natural: Bool, system: String
     }
     var top: Top {
         Top(version: version, brightness: brightness, effect: effect, speed: speed, fade: fade, pressed: pressed,
-            sleep_min: sleep_min, hold_ms: hold_ms, spotlight_ms: spotlight_ms, rotate: rotate, natural: natural)
+            sleep_min: sleep_min, hold_ms: hold_ms, spotlight_ms: spotlight_ms, rotate: rotate, natural: natural, system: system)
     }
 
     static func parse(_ data: Data) throws -> Config {
@@ -171,6 +172,7 @@ struct Config: Codable {
         spotlight_ms = try c.decodeIfPresent(Int.self, forKey: .spotlight_ms) ?? spotlight_ms
         rotate = try c.decodeIfPresent(Int.self, forKey: .rotate) ?? rotate
         natural = try c.decodeIfPresent(Bool.self, forKey: .natural) ?? false
+        system = try c.decodeIfPresent(String.self, forKey: .system) ?? "mac"
         pressed = PadKey.color(pressed) ?? "#FFFFFF"
         layers = try c.decode([Layer].self, forKey: .layers)
     }

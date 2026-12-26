@@ -162,8 +162,8 @@ final class Store: ObservableObject {
         // Scroll keys follow the Mac's own scroll direction.
         let natural = UserDefaults.standard.object(forKey: "com.apple.swipescrolldirection") as? Bool ?? true
         let hurried = c.spotlight_ms == 350  // the first version's wait: on a busy Mac the name went to the wrong window
-        if c.natural != natural || hurried {
-            quietly { config.natural = natural; if hurried { config.spotlight_ms = 700 } }
+        if c.natural != natural || hurried || c.system != "mac" {
+            quietly { config.natural = natural; config.system = "mac"; if hurried { config.spotlight_ms = 700 } }
             sendConfig()
             scheduleSave()
         }
