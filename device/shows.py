@@ -8,7 +8,7 @@ import random
 
 FRAME_MS = 25
 SHOWS = ("shockwave", "fireworks", "lasers", "flood", "vortex", "disco", "equalizer", "aurora",
-         "rain")
+         "rain", "comet")
 RING = (0, 1, 2, 3, 7, 11, 15, 14, 13, 12, 8, 4)  # keys round the outside
 CORE = (5, 6, 10, 9)                              # and round the middle
 VIVID = ((255, 0, 30), (255, 70, 0), (255, 170, 0), (120, 255, 0), (0, 255, 50), (0, 255, 190),
@@ -32,7 +32,7 @@ class Show:
         self.rest = list(colours)  # what each key glows with when nothing is happening
         self.waves, self.pops = [], []
         # how much light is left after each frame, out of 256
-        self.keep = {"shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "aurora": 240}[self.name]
+        self.keep = {"shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "comet": 205, "aurora": 240}[self.name]
 
     def press(self, i, now):
         self.r[i] = self.g[i] = self.b[i] = 255
@@ -53,7 +53,7 @@ class Show:
                     line.append((max(x, y) * 45, k))
             self.spin += 1
             self.waves.append([i, now, self.colours[i], line])
-        elif name in ("rain", "shockwave", "flood", "aurora"):
+        elif name in ("comet", "rain", "shockwave", "flood", "aurora"):
             self.waves.append([i, now, self.colours[i], 1 << i])
             if name == "flood":
                 self.rest[i] = self.colours[i]
@@ -215,3 +215,19 @@ class Show:
         if self.waves and now - self.waves[0][1] > 720:
             self.waves.pop(0)
         return 10
+
+    def comet(self, now):
+        for p, start, c, _ in self.waves:
+            step = (now - start) // 45
+            home = RING.index(p) if p in RING else CORE.index(p) * 3 + 1
+            if step < 6:  # two sparks race round the edge, one each way
+                for at in (home + step, home - step):
+                    i = RING[at % 12]
+                    self.r[i], self.g[i], self.b[i] = c
+            elif step < 9:  # and crash on the far side
+                for at in (5, 6, 7):
+                    i = RING[(home + at) % 12]
+                    self.r[i] = self.g[i] = self.b[i] = 255
+        if self.waves and now - self.waves[0][1] > 400:
+            self.waves.pop(0)
+        return 12

@@ -1,7 +1,7 @@
 import Foundation
 // The same presses as shows.py, one line per frame, to prove that the screen and the pad draw the same shows. Run by tests/test_music.sh.
 let colours = (0..<16).map { RGB(r: $0 * 16, g: 255 - $0 * 15, b: ($0 * 53) % 256) }
-for name in ["shockwave", "lasers", "flood", "vortex", "equalizer", "aurora", "rain"] {
+for name in ["shockwave", "lasers", "flood", "vortex", "equalizer", "aurora", "rain", "comet"] {
     let s = LightShow(); s.set(name, colours)
     for n in 0..<240 {
         let now = 100_000 + n * 25

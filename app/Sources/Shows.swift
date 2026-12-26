@@ -22,7 +22,7 @@ final class LightShow {
     static let all: [(id: String, name: String)] = [
         ("shockwave", "Shockwave"), ("fireworks", "Fireworks"), ("lasers", "Lasers"), ("flood", "Flood"),
         ("vortex", "Vortex"), ("disco", "Disco"), ("equalizer", "Equalizer"), ("aurora", "Aurora"),
-        ("rain", "Rain"),
+        ("rain", "Rain"), ("comet", "Comet"),
     ]
     private static let ring = [0, 1, 2, 3, 7, 11, 15, 14, 13, 12, 8, 4], core = [5, 6, 10, 9]
     private static let vivid = [(255, 0, 30), (255, 70, 0), (255, 170, 0), (120, 255, 0), (0, 255, 50), (0, 255, 190), (0, 140, 255), (30, 30, 255), (130, 0, 255), (255, 0, 200)]
@@ -33,7 +33,7 @@ final class LightShow {
     }
     private static let near: [[Int]] = (0..<16).map { p in (0..<16).map { gap(p, $0) } }
     private static let wave = (0..<64).map { Int(127.5 + 127.5 * sin(Double($0) * .pi / 32)) }
-    private static let lasting = ["shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "aurora": 240]
+    private static let lasting = ["shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "comet": 205, "aurora": 240]
 
     private struct Wave { let key: Int; var start: Int; let colour: RGB; var done: Int; var line: [(Int, Int)] = [] }
     private var r = [Int](repeating: 0, count: 16), g = [Int](repeating: 0, count: 16), b = [Int](repeating: 0, count: 16)
@@ -68,7 +68,7 @@ final class LightShow {
             }
             spin += 1
             waves.append(w)
-        case "rain", "shockwave", "flood", "aurora":
+        case "comet", "rain", "shockwave", "flood", "aurora":
             waves.append(Wave(key: i, start: now, colour: colours[i], done: 1 << i))
             if name == "flood" { rest[i] = colours[i] }
         default: break
@@ -184,6 +184,14 @@ final class LightShow {
             }
             if let first = waves.first, now - first.start > 720 { waves.removeFirst() }
             return 10
+        case "comet":
+            for w in waves {
+                let step = (now - w.start) / 45, home = Self.ring.firstIndex(of: w.key) ?? Self.core.firstIndex(of: w.key)! * 3 + 1
+                if step < 6 { for at in [home + step, home - step] { put(Self.ring[(at + 12) % 12], w.colour) } }      // two sparks race round the edge, one each way
+                else if step < 9 { for at in [5, 6, 7] { put(Self.ring[(home + at) % 12], .white) } }                  // and crash on the far side
+            }
+            if let first = waves.first, now - first.start > 400 { waves.removeFirst() }
+            return 12
         default:
             spread(now, slow: 2, life: 700)
             return 16
