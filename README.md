@@ -73,7 +73,7 @@ This downloads CircuitPython and Adafruit's keyboard library, and replaces whate
 
 ### 2. Build the app
 
-You need an Apple silicon Mac with macOS 15 or later, and Xcode (tested with 27.3).
+You need an Apple silicon Mac with macOS 15 or later, and Xcode 26 or later.
 
 ```bash
 app/build.sh install

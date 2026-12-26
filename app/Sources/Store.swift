@@ -150,7 +150,7 @@ final class Store: ObservableObject {
     /// The pad's own layout is here.
     private func arrived(_ top: String, _ layers: [String]) {
         guard !dirty else { return }
-        let start = top.trimmingCharacters(in: .whitespaces).dropLast()
+        let start = String(top.trimmingCharacters(in: .whitespaces).dropLast())
         let text = start + (start.count > 1 ? "," : "") + "\"layers\":[" + layers.joined(separator: ",") + "]}"
         guard let c = try? Config.parse(Data(text.utf8)) else { return cantRead() }
         quietly { layer = min(layer, c.layers.count - 1); config = c }

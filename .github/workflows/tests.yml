@@ -13,8 +13,12 @@ jobs:
       - run: vendor/get.sh
       - run: python3 tests/test_macropad.py
   mac:
-    name: Mac app
-    runs-on: macos-26
+    name: Mac app (${{ matrix.machine }})
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [macos-26, xcode-27]     # the first one has Xcode 26
+    runs-on: ${{ matrix.machine }}
     steps:
       - uses: actions/checkout@v7
       - name: Sounds and light shows
