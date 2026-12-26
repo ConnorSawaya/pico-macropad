@@ -1,6 +1,6 @@
 # How the pad and the app talk
 
-The pad shows up as a keyboard, a mouse, a small drive called CIRCUITPY and a serial port. The app uses the serial port and the drive. You can use them too, for example to write an app for Windows or Linux.
+The pad shows up as a keyboard, a mouse, a small drive called CIRCUITPY and a serial port. The app uses the serial port and the drive. The [web app](../web) for Windows and Linux does the same from a browser, and you can write your own.
 
 On a Mac the port is `/dev/cu.usbmodem…`. Its USB ID is `239A:80F4`, and the speed setting doesn't matter. Only one program can use it at a time, so quit the Macro Pad app first.
 
@@ -26,7 +26,7 @@ One JSON object per line, up to 24,000 characters.
 
 | Message | What it does | Answer |
 |---|---|---|
-| `{"cmd": "hello"}` | Says you're there. From then on, the pad asks you to open apps instead of using Spotlight, until you close the port. The app repeats it every 3 seconds. | `hi` |
+| `{"cmd": "hello"}` | Says you're there. From then on, the pad asks you to open apps instead of typing their names, until you close the port. Add `"open": false` if you can't open things, as in a browser. The app repeats it every 3 seconds. | `hi 2` (2 is the version of the pad's program) |
 | `{"cmd": "get"}` | Asks for the whole layout. | `cfg`, one `cfgl` per layer, `cfgend`, `layer` |
 | `{"cmd": "key", "l": 0, "k": 3, "v": {…}}` | Changes key 3 on layer 0. | `ok` |
 | `{"cmd": "set", "top": {…}, "names": ["Main"]}` | Changes settings outside the keys, and layer names. | `ok` |
@@ -81,4 +81,4 @@ Keys count from 0 at the top left to 15 at the bottom right. Layers count from 0
 
 A hold action can also have `"repeat": true`.
 
-[`device/config.json`](../device/config.json) is a complete example, with all the settings outside the keys.
+[`device/config.json`](../device/config.json) is a complete example, with all the settings outside the keys. One of them, `system`, is `mac` or `windows`: it decides whether the pad opens things through Spotlight, or through the Start menu and the Run box.

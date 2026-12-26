@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/icon.png" width="112" alt="App icon: a small 3D macro pad with glowing keys"></p>
 <h1 align="center">Pico Macro Pad</h1>
-<p align="center">A 16-key light-up macro pad: a Raspberry Pi Pico, a Mac app to set it up, and a 3D-printed case that glows.</p>
+<p align="center">A 16-key light-up macro pad: a Raspberry Pi Pico, an app for Mac and Windows, and a 3D-printed case that glows.</p>
 <p align="center"><a href="https://github.com/ConnorSawaya/pico-macropad/actions/workflows/tests.yml"><img src="https://github.com/ConnorSawaya/pico-macropad/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests"></a></p>
 
 ![The macro pad in its black case, with blue, purple, green and orange keys and a band of the same light running round the case](docs/hero.jpg)
@@ -9,11 +9,11 @@
 ## What it does
 
 - **Three actions on every key.** Tap, double tap and hold can each press a shortcut, type text, control media, click the mouse, open an app, website or file, run an Apple Shortcut, or play a macro.
-- **Opens things instantly.** While the app runs, even with its window closed, it opens apps for the pad right away. Without the app, the pad types the name into Spotlight instead.
+- **Works on Mac and Windows.** With the Mac app running, apps open instantly, even with its window closed. Otherwise the pad opens them by itself: it types the name into Spotlight or the Start menu, which takes a second or two.
 - **Layers.** Up to 6 sets of 16 keys.
 - **Lights.** A color for every key, 8 themes and 6 effects.
 - **Music mode.** The keys become an instrument with 20 sounds, 11 beats and 12 light shows.
-- **Remembers everything itself.** Settings are stored on the pad, so your shortcuts work on any Mac you plug it into.
+- **Remembers everything itself.** Settings are stored on the pad, so your shortcuts keep working without any app.
 
 ## The Mac app
 
@@ -23,11 +23,23 @@ Click a key, pick what it does, and the real pad changes right away. Press a key
 
 ![The app's Lights tab: effects, brightness, speed and color themes](docs/app-lights.png)
 
+## The web app, for Windows and Linux
+
+The same app, in a browser. There's nothing to install: open `web/index.html` in Microsoft Edge or Google Chrome, plug in the pad and click **Connect**. You can also look around without a pad.
+
+![The web app on Windows, with Ctrl shortcuts on the keys](docs/web-windows.png)
+
+- **Your shortcuts come along.** If the pad was set up on a Mac, one click turns ⌘C into Ctrl+C, the screenshot key into Win+Shift+S, and so on.
+- **Saving.** The first time you change something, it asks for the pad's drive. Choose the one called CIRCUITPY, and from then on changes save by themselves.
+- **Music mode works too,** with the same sounds, beats and light shows.
+
+> The web app and the Windows installer are tested on Windows with a pretend pad, but nobody has tried them with a real pad on a Windows PC yet. If something doesn't work, please open an issue.
+
 ## Music mode
 
 ![The app's Music tab: every key shows its note, next to a grid of 20 sounds](docs/app-music.png)
 
-The Mac makes the sound and the pad makes the light. All 20 sounds are synthesized by the app, with no recordings: Neon, Chords, Keys, Organ, Bells, Marimba, Harp, Steel Drum, Flute, Choir, Strings, Space, Guitar, Acid, 808, Club, Taiko, Lo-Fi, Arcade and Sci-Fi.
+The computer makes the sound and the pad makes the light. All 20 sounds are synthesized by the app, with no recordings: Neon, Chords, Keys, Organ, Bells, Marimba, Harp, Steel Drum, Flute, Choir, Strings, Space, Guitar, Acid, 808, Club, Taiko, Lo-Fi, Arcade and Sci-Fi.
 
 Turn on a beat to play along with, or the arpeggio to have held keys play one after another in time.
 
@@ -60,22 +72,29 @@ You need:
 
 ### 1. Load the pad
 
-```bash
-git clone https://github.com/ConnorSawaya/pico-macropad.git
-cd pico-macropad
-```
+Get the project with `git clone https://github.com/ConnorSawaya/pico-macropad.git`, or with **Code → Download ZIP** at the top of this page.
 
-Hold the Pico's **BOOTSEL** button while you plug it in, then run:
+Hold the Pico's **BOOTSEL** button while you plug it in. Then open a terminal in the project's folder and run the installer.
+
+On a Mac:
 
 ```bash
 ./install.sh
 ```
 
+On Windows, in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
 This downloads CircuitPython and Adafruit's keyboard library, and replaces whatever was on the Pico. The pad then works right away with a starter layout. If the copy gets stuck, unplug the Pico and run it again.
 
-### 2. Build the app
+### 2. Open the app
 
-You need an Apple silicon Mac with macOS 15 or later, and Xcode 26 or later.
+**On Windows or Linux:** open `web/index.html` in Edge or Chrome, and click **Connect**.
+
+**On a Mac**, build the app. You need an Apple silicon Mac with macOS 15 or later, and Xcode 26 or later.
 
 ```bash
 app/build.sh install
@@ -99,6 +118,7 @@ See [`case/`](case).
 |---|---|
 | [`device/`](device) | The pad's program, in CircuitPython. `code.py` runs the keys and lights, `shows.py` the music mode light shows. |
 | [`app/`](app) | The Mac app, in SwiftUI. |
+| [`web/`](web) | The web app for Windows and Linux: plain JavaScript, with nothing to build. |
 | [`case/`](case) | The case: print files, a STEP file and the Python code that draws it. |
 | [`tests/`](tests) | Checks that run without a pad or a speaker. |
 
@@ -107,13 +127,14 @@ The app and the pad talk over USB in [short lines of JSON](docs/usb.md). When yo
 To run the tests:
 
 ```bash
-vendor/get.sh && python3 tests/test_macropad.py && tests/test_music.sh
+vendor/get.sh && python3 tests/test_macropad.py && tests/test_music.sh && node tests/web/browser.mjs
 ```
 
 ## Good to know
 
 - The pad types like a US keyboard, so it can't type accents or emoji.
-- Opening files, running Apple Shortcuts and Music mode need the Mac app to be running.
+- Music mode needs one of the apps to be open, since the computer makes the sound. Running Apple Shortcuts, and opening files on a Mac, need the Mac app.
+- There's no installer for Linux. Copy CircuitPython, [Adafruit's library](vendor/get.sh) and the files in `device/` to the pad by hand.
 - Text on a key is stored unprotected on the pad. Don't put passwords there.
 
 ## Credits

@@ -1,6 +1,6 @@
 # Make your own sounds and light shows
 
-You need the repo and Xcode. Run `tests/test_music.sh` after a change: it checks that new sounds are in tune, start right away and never clip, and that the pad and the app draw the same lights.
+You need the repo, a Mac with Xcode, and [Node](https://nodejs.org). Run `tests/test_music.sh` after a change: it checks that new sounds are in tune, start right away and never clip, and that the pad, the Mac app and the web app draw the same lights.
 
 ## A new sound
 
@@ -15,7 +15,24 @@ All sounds are in [`app/Sources/SoundKits.swift`](../app/Sources/SoundKits.swift
     }
 ```
 
-Then add `chime` to the list called `all`, and it shows up in the app.
+Then add `chime` to the list called `all`, and it shows up in the Mac app.
+
+The web app has its own copy of each sound, in [`web/sounds.js`](../web/sounds.js). Paste this next to the others there:
+
+```js
+  kit("chime", "Chime", "🎐", [0.48, 0.60], notes(major, 60), { release: 0.8, reverb: 30 }, (n, s) => {
+    const f = hz(scale(major, 60, n)), low = osc(s), high = osc(s);
+    return s.mono(2.5, t => (low.sine(f) + 0.4 * high.sine(f * 2.756) * fall(t, 6)) * rise(t, 0.002) * fall(t, 2));
+  });
+```
+
+It also needs a line in `RIFFS` in [`web/music.js`](../web/music.js), with the notes to play as a preview:
+
+```js
+    "chime": [[0, 0, 0.5], [0.15, 5, 0.5], [0.3, 8, 0.8]],
+```
+
+The test checks that both apps make exactly the same sound.
 
 | Part | What it does |
 |---|---|
@@ -35,7 +52,7 @@ You don't need to worry about volume: every sound is evened out afterwards.
 
 ## A new light show
 
-A show exists twice: in [`device/shows.py`](../device/shows.py) for the pad, and in [`app/Sources/Shows.swift`](../app/Sources/Shows.swift) for the screen. This one makes the whole pad glow brighter the more you play.
+A show exists three times: in [`device/shows.py`](../device/shows.py) for the pad, in [`app/Sources/Shows.swift`](../app/Sources/Shows.swift) for the Mac app, and in [`web/shows.js`](../web/shows.js) for the web app. This one makes the whole pad glow brighter the more you play.
 
 In `device/shows.py`, add `"glow"` to `SHOWS`, add `"glow": 200` to the numbers after `self.keep =`, and add this to the end of the file:
 
@@ -52,7 +69,13 @@ In `app/Sources/Shows.swift`, add `("glow", "Glow")` to `all`, add `"glow": 200`
             return 20 + of(energy, 200)
 ```
 
-Last, add `"glow"` to the list of names in `tests/music/shows.swift` and `tests/music/shows.py`, so the test compares the two.
+In `web/shows.js`, add `glow: 200` to `KEEP`, add `["glow", "Glow"]` to `LIST`, and add this above `flip()`:
+
+```js
+    glow() { return 20 + (this.energy * 200 >> 8); }
+```
+
+Last, add `"glow"` to the list of names in `tests/music/shows.swift`, `tests/music/shows.py` and `tests/web/shows.mjs`, so the test compares all three.
 
 Good to know:
 
@@ -60,6 +83,6 @@ Good to know:
 - `energy` jumps up with every key press and dies away by itself. `waves` holds the latest presses.
 - The number in `keep` and `lasting` is how much light is left after each frame, out of 256. Small numbers fade fast.
 - Use whole numbers only. The Pico is much quicker with them.
-- Swift works out `>>` before `*`, and Python after. In Swift, use `of(v, k)` for `v * k >> 8`.
+- Swift works out `>>` before `*`, and Python and JavaScript after. In Swift, use `of(v, k)` for `v * k >> 8`.
 
-To load a new show onto the pad, quit the Macro Pad app and run `./install.sh`.
+To load a new show onto the pad, quit the Macro Pad app and run `./install.sh` (or `install.ps1` on Windows).
