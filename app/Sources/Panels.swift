@@ -66,7 +66,7 @@ struct LightsPanel: View {
                     }
                 }
                 slider("Brightness", "sun.min", "sun.max.fill", Binding(get: { Double(store.config.brightness) }, set: { store.config.brightness = Int($0) }), 1...31)
-                if !["static", "off"].contains(store.config.effect) { slider("Speed", "tortoise", "hare", $store.config.speed, 1...10) }
+                if !["static", "off"].contains(store.config.effect) { slider("Speed", "tortoise", "hare", Binding(get: { store.config.speed }, set: { store.config.speed = ($0 * 10).rounded() / 10 }), 1...10) }
             }
             Card(title: "Themes") {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
