@@ -88,6 +88,7 @@ See [`case/`](case).
 ## Make it yours
 
 - [Make your own sounds and light shows](docs/make-your-own.md), with an example of each
+- [How the pad and the app talk](docs/usb.md), for writing your own app
 
 ## How it works
 
@@ -98,7 +99,7 @@ See [`case/`](case).
 | [`case/`](case) | The case: print files, a STEP file and the Python code that draws it. |
 | [`tests/`](tests) | Checks that run without a pad or a speaker. |
 
-The app and the pad talk over USB in short lines of JSON, listed at the top of [`device/code.py`](device/code.py). When you change something, the app sends just that change, saves the settings to the pad's drive, and shows "Saved to pad" only once the pad confirms its copy matches.
+The app and the pad talk over USB in [short lines of JSON](docs/usb.md). When you change something, the app sends just that change, saves the settings to the pad's drive, and shows "Saved to pad" only once the pad confirms its copy matches.
 
 To run the tests:
 
