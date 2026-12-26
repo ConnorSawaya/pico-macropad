@@ -100,7 +100,7 @@ private func scale(_ steps: [Int], _ root: Int, _ n: Int) -> Int { root + steps[
 extension Kit {
     static func named(_ id: String) -> Kit { all.first { $0.id == id } ?? all[0] }
 
-    static let all: [Kit] = [neon, chords, keys, bells, marimba, harp, steel, choir, space, guitar, acid, tr808, club, lofi, arcade, scifi]
+    static let all: [Kit] = [neon, chords, keys, organ, bells, marimba, harp, steel, choir, space, guitar, acid, tr808, club, lofi, arcade, scifi]
 
     // MARK: Notes
 
@@ -201,6 +201,21 @@ extension Kit {
         return s.sound(3.2) { t in
             let i = min(Int(t * s.rate), a.count - 1), on = rise(t, 0.001)
             return ((a[i] * 0.8 + b[i] * 0.35) * on, (b[i] * 0.8 + a[i] * 0.35) * on)
+        }
+    }
+
+    static let organ = Kit(id: "organ", name: "Organ", symbol: "pianokeys.inverse", hues: (0.02, 0.13), labels: (0..<16).map { note(scale(major, 48, $0)) },
+                           release: 0.09, reverb: 26) { n, s in
+        // Each pipe is a plain tone; how loud each one is makes the organ's sound.
+        let f = Synth.hz(Double(scale(major, 48, n))), pipes = [(0.5, 0.7), (1.0, 1.0), (1.5, 0.5), (2.0, 0.6), (3.0, 0.3), (4.0, 0.3), (6.0, 0.12), (8.0, 0.13)]
+        var o = pipes.indices.map { Osc(s.rate, Double($0) * 0.37) }, click = Filter(s.rate)
+        return s.sound(8) { t in
+            // The speaker spins, so pitch and loudness swing from side to side.
+            let turn = 2 * .pi * 6.1 * t, bend = 1 + 0.0028 * sin(turn)
+            var x = 0.0
+            for (i, p) in pipes.enumerated() { x += o[i].sine(f * p.0 * bend) * p.1 }
+            let v = tanh(x * 0.5) * rise(t, 0.004) * fall(t - 6, 1.6) + click.run(s.noise(), 2600, 0.3).band * 0.2 * fall(t, 160)
+            return (v * (1 + 0.28 * sin(turn)), v * (1 - 0.28 * sin(turn)))
         }
     }
 
