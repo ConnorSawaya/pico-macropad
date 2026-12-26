@@ -3,7 +3,6 @@ import SwiftUI
 struct MusicPanel: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var music = Music.shared
-    private let four = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
 
     var body: some View {
         Panel {
@@ -29,7 +28,7 @@ struct MusicPanel: View {
                 }
             }
             Card(title: "Sound") {
-                LazyVGrid(columns: four, spacing: 8) {
+                LazyVGrid(columns: tileColumns, spacing: 8) {
                     ForEach(Kit.all) { k in
                         Tile(title: k.name, on: music.kitID == k.id) { if music.kitID == k.id { music.hello() } else { music.kitID = k.id } } picture: {
                             Image(systemName: k.symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(k.gradient)
@@ -43,7 +42,7 @@ struct MusicPanel: View {
                 }.help("How loud the keys play, on top of the Mac's own volume")
             }
             Card(title: "Light show") {
-                LazyVGrid(columns: four, spacing: 8) {
+                LazyVGrid(columns: tileColumns, spacing: 8) {
                     ForEach(LightShow.all, id: \.id) { s in
                         Tile(title: s.name, on: music.showID == s.id) { if music.showID == s.id, music.on { music.hello() } else { music.showID = s.id } } picture: {
                             MiniShow(name: s.id, colours: music.kit.colours)
@@ -52,7 +51,7 @@ struct MusicPanel: View {
                 }
             }
             Card(title: "Beat") {
-                LazyVGrid(columns: four, spacing: 8) {
+                LazyVGrid(columns: tileColumns, spacing: 8) {
                     ForEach(Beat.all) { b in
                         Tile(title: b.name, on: music.beatID == b.id) { music.beatID = b.id } picture: {
                             Image(systemName: b.symbol).font(.system(size: 17, weight: .medium))

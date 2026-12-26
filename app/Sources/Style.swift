@@ -94,6 +94,9 @@ struct Card<Content: View>: View {
     }
 }
 
+/// As many tiles in a row as fit: four in the usual window, more when there's room.
+let tileColumns = [GridItem(.adaptive(minimum: 72), spacing: 8)]
+
 /// A selectable tile with a picture on top and a name below.
 struct Tile<Picture: View>: View {
     let title: String
@@ -135,12 +138,14 @@ struct Note: View {
 struct Swatches: View {
     @Binding var hex: String
     static let colors = ["#FF0000", "#FF5A00", "#FFC800", "#00C828", "#00D2C8", "#003CFF", "#A000FF", "#FF0078", "#FFFFFF", "#000000"]
-    var body: some View {
+    var body: some View { ViewThatFits(in: .horizontal) { row(20); row(15) } }
+
+    private func row(_ size: CGFloat) -> some View {
         HStack(spacing: 0) {
             ForEach(Self.colors, id: \.self) { c in
                 let on = hex.uppercased() == c
                 Button { hex = c } label: {
-                    Circle().fill(Color(hex: c)).frame(width: 20, height: 20)
+                    Circle().fill(Color(hex: c)).frame(width: size, height: size)
                         .overlay(Circle().strokeBorder(.primary.opacity(0.2)))
                         .padding(3).overlay(Circle().stroke(.primary, lineWidth: on ? 2 : 0))
                 }

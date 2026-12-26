@@ -24,7 +24,6 @@ struct PadView: View {
     @EnvironmentObject var store: Store
     @ObservedObject private var music = Music.shared
     @Environment(\.accessibilityReduceMotion) private var calm
-    @State private var copied: PadKey?
     @State private var hover: Int?
     @State private var target: Int?
 
@@ -64,18 +63,19 @@ struct PadView: View {
         let title = key.name.isEmpty ? key.tap.summary(cfg.layers) : key.name
         let glow = cfg.effect == "off" && !isDown ? 0 : 0.25 + 0.4 * Double(cfg.brightness) / 31
         let shape = RoundedRectangle(cornerRadius: cell * 0.2, style: .continuous)
+        let named = cell >= 62, detailed = cell >= 80      // small keys drop their small print first, then their name
         return Button { store.selected = i } label: {
             VStack(spacing: cell * 0.05) {
-                ActionIcon(action: key.tap, size: cell * 0.24).frame(height: cell * 0.34)
-                if key.tap.kind != .none || !key.name.isEmpty {
-                    Text(title).font(.system(size: max(11, cell * 0.115), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                ActionIcon(action: key.tap, size: cell * (named ? 0.24 : 0.36)).frame(height: cell * (named ? 0.34 : 0.5))
+                if named, key.tap.kind != .none || !key.name.isEmpty {
+                    Text(title).font(.system(size: max(9.5, cell * 0.115), weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 }
-                if let d = key.double, d.kind != .none {
+                if detailed, let d = key.double, d.kind != .none {
                     HStack(spacing: 3) { Image(systemName: "2.circle.fill"); Text(d.summary(cfg.layers)) }
                         .font(.system(size: max(10, cell * 0.09), weight: .medium)).lineLimit(1).minimumScaleFactor(0.75).opacity(0.85)
                         .help("When double-tapped: \(d.summary(cfg.layers))")
                 }
-                if key.hold.kind != .none {
+                if detailed, key.hold.kind != .none {
                     HStack(spacing: 3) { Image(systemName: "hand.tap.fill"); Text(key.hold.summary(cfg.layers)) }
                         .font(.system(size: max(10, cell * 0.09), weight: .medium)).lineLimit(1).minimumScaleFactor(0.75).opacity(0.85)
                         .help("When held: \(key.hold.summary(cfg.layers))")
@@ -94,6 +94,7 @@ struct PadView: View {
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 ? i : (hover == i ? nil : hover) }
+        .help(named ? "" : title)
         .accessibilityLabel("Key \(i + 1), \(title)")
         .accessibilityAddTraits(picked ? .isSelected : [])
         .draggable("macropad-key:\(i)")
@@ -103,8 +104,8 @@ struct PadView: View {
             return true
         } isTargeted: { on in target = on ? i : (target == i ? nil : target) }
         .contextMenu {
-            Button("Copy Key") { copied = key }
-            Button("Paste Key") { if let copied { store.selected = i; store.key = copied } }.disabled(copied == nil)
+            Button("Copy Key") { store.copied = key }
+            Button("Paste Key") { if let k = store.copied { store.selected = i; store.key = k } }.disabled(store.copied == nil)
             Divider()
             Button("Clear Key") { store.selected = i; store.key = PadKey() }
         }

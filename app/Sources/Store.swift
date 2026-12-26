@@ -15,6 +15,7 @@ final class Store: ObservableObject {
         didSet { if layer != oldValue, !quiet { link.send(["cmd": "layer", "layer": layer]) } }
     }
     @Published var selected = 0
+    @Published var copied: PadKey?
     @Published var connected = false
     /// The pad knows we're here and sends us what to open, instead of typing it into Spotlight.
     @Published private(set) var instant = false

@@ -1,14 +1,18 @@
 import SwiftUI
 
 struct Panel<Content: View>: View {
+    @Environment(\.stacked) private var stacked
     @ViewBuilder var content: Content
     private static var start: UnitPoint { ProcessInfo.processInfo.environment["MACROPAD_SCROLL"] == nil ? .top : .bottom }  // for pictures
-    var body: some View { ScrollView { VStack(spacing: 12) { content }.padding(.horizontal, 14).padding(.bottom, 16) }.defaultScrollAnchor(Self.start) }
+    var body: some View {
+        let cards = VStack(spacing: 12) { content }.padding(.horizontal, 14).padding(.bottom, 16)
+        if stacked { cards } else { ScrollView { cards }.defaultScrollAnchor(Self.start) }
+    }
 }
 
 struct KeyPanel: View {
     @EnvironmentObject var store: Store
-    @State private var mode = ProcessInfo.processInfo.environment["MACROPAD_MODE"] ?? "Tap"
+    @Binding var mode: String
     var body: some View {
         let key = store.key, color = Color(hex: key.color)
         Panel {
@@ -60,7 +64,7 @@ struct LightsPanel: View {
     var body: some View {
         Panel {
             Card(title: "Effect") {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                LazyVGrid(columns: tileColumns, spacing: 8) {
                     ForEach(Self.effects, id: \.0) { e in
                         Tile(title: e.1, on: store.config.effect == e.0) { store.config.effect = e.0 } picture: { MiniEffect(effect: e.0) }
                     }
@@ -69,7 +73,7 @@ struct LightsPanel: View {
                 if !["static", "off"].contains(store.config.effect) { slider("Speed", "tortoise", "hare", Binding(get: { store.config.speed }, set: { store.config.speed = ($0 * 10).rounded() / 10 }), 1...10) }
             }
             Card(title: "Themes") {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                LazyVGrid(columns: tileColumns, spacing: 8) {
                     ForEach(Theme.all) { t in
                         Tile(title: t.name, on: (0..<16).allSatisfy { store.config.layers[store.layer].keys[$0].color == t.color($0) }) { apply(t) } picture: {
                             MiniPad { Color(hex: t.color($0)) }

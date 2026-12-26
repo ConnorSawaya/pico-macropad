@@ -19,7 +19,7 @@ struct ActionEditor: View {
                 .popover(isPresented: $ideas, arrowEdge: .leading) {
                     IdeaPicker { action = $0.action; renamed($0.name); ideas = false }
                 }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 4), spacing: 7) {
+                LazyVGrid(columns: tileColumns, spacing: 8) {
                     ForEach([Action.Kind.keys, .app, .url, .media, .mouse, .text, .macro, .shortcut, .file, .layer, .music, .none], id: \.self) { k in
                         Tile(title: k.short, on: action.kind == k) { if action.kind != k { action = .fresh(k); renamed("") } } picture: {
                             Image(systemName: k.symbol).font(.system(size: 17, weight: .medium))
