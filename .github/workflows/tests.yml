@@ -1,0 +1,23 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pad:
+    name: Pad software
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: vendor/get.sh
+      - run: python3 tests/test_macropad.py
+  mac:
+    name: Mac app
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sounds and light shows
+        run: tests/test_music.sh
+      - name: Build the app
+        run: app/build.sh

@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/icon.png" width="112" alt="App icon: a small 3D macro pad with glowing keys"></p>
 <h1 align="center">Pico Macro Pad</h1>
 <p align="center">A 16-key light-up macro pad: a Raspberry Pi Pico, a Mac app to set it up, and a 3D-printed case that glows.</p>
+<p align="center"><a href="https://github.com/ConnorSawaya/pico-macropad/actions/workflows/tests.yml"><img src="https://github.com/ConnorSawaya/pico-macropad/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests"></a></p>
 
 ![The macro pad in its black case, with blue, purple, green and orange keys and a band of the same light running round the case](docs/hero.jpg)
 <p align="center"><sub>3D render of the pad in its case</sub></p>
