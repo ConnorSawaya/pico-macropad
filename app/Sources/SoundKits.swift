@@ -100,7 +100,7 @@ private func scale(_ steps: [Int], _ root: Int, _ n: Int) -> Int { root + steps[
 extension Kit {
     static func named(_ id: String) -> Kit { all.first { $0.id == id } ?? all[0] }
 
-    static let all: [Kit] = [neon, chords, keys, organ, bells, marimba, harp, steel, choir, strings, space, guitar, acid, tr808, club, lofi, arcade, scifi]
+    static let all: [Kit] = [neon, chords, keys, organ, bells, marimba, harp, steel, flute, choir, strings, space, guitar, acid, tr808, club, lofi, arcade, scifi]
 
     // MARK: Notes
 
@@ -235,6 +235,19 @@ extension Kit {
             let cut = 600 + f * 2.6 + 900 * rise(t, 0.35), e = rise(t, 0.08) * fall(t - 4, 0.9)
             let x = sl.run(a, cut, 0.1).low, y = sr.run(b, cut, 0.1).low
             return ((x + 0.5 * wood.run(x, 450, 0.3).band) * e, (y + 0.5 * woodR.run(y, 470, 0.3).band) * e)
+        }
+    }
+
+    static let flute = Kit(id: "flute", name: "Flute", symbol: "wind", hues: (0.36, 0.56), labels: (0..<16).map { note(scale(major, 60, $0)) },
+                           release: 0.14, reverb: 34, echo: 10, echoTime: 0.34) { n, s in
+        let f = Synth.hz(Double(scale(major, 60, n)))
+        var a = Osc(s.rate), b = Osc(s.rate), c = Osc(s.rate), air = Filter(s.rate), airR = Filter(s.rate), puff = Filter(s.rate)
+        return s.sound(5) { t in
+            let sway = sin(2 * .pi * 5.2 * t) * rise(t - 0.25, 0.5), hz = f * (1 + 0.004 * sway) * (1 - 0.018 * fall(t, 30))
+            let tone = a.sine(hz) + 0.24 * b.sine(hz * 2) + 0.09 * c.sine(hz * 3)
+            let e = rise(t, 0.04) * (1 + 0.1 * sway) * fall(t - 3.2, 1.6), start = puff.run(s.noise(), 2400, 0.2).band * 0.45 * fall(t, 45) * rise(t, 0.003)
+            // Breath, tuned to the note: a little different on each side.
+            return ((tone + air.run(s.noise(), hz * 2, 0.7).band * 0.1) * e + start, (tone + airR.run(s.noise(), hz * 2, 0.7).band * 0.1) * e + start)
         }
     }
 
