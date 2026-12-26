@@ -110,3 +110,7 @@ vendor/get.sh && python3 tests/test_macropad.py && tests/test_music.sh
 ## Credits
 
 Built on [CircuitPython](https://circuitpython.org) and [Adafruit's HID library](https://github.com/adafruit/Adafruit_CircuitPython_HID). The keypad is made by [Pimoroni](https://shop.pimoroni.com). This project isn't connected to any of them.
+
+## License
+
+[MIT](LICENSE). Use, change and share the code and the case however you like, as long as you keep the copyright notice. CircuitPython and Adafruit's library are downloaded separately and come with their own licenses.
