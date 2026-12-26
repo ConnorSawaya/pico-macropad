@@ -22,6 +22,7 @@ final class LightShow {
     static let all: [(id: String, name: String)] = [
         ("shockwave", "Shockwave"), ("fireworks", "Fireworks"), ("lasers", "Lasers"), ("flood", "Flood"),
         ("vortex", "Vortex"), ("disco", "Disco"), ("equalizer", "Equalizer"), ("aurora", "Aurora"),
+        ("rain", "Rain"),
     ]
     private static let ring = [0, 1, 2, 3, 7, 11, 15, 14, 13, 12, 8, 4], core = [5, 6, 10, 9]
     private static let vivid = [(255, 0, 30), (255, 70, 0), (255, 170, 0), (120, 255, 0), (0, 255, 50), (0, 255, 190), (0, 140, 255), (30, 30, 255), (130, 0, 255), (255, 0, 200)]
@@ -32,7 +33,7 @@ final class LightShow {
     }
     private static let near: [[Int]] = (0..<16).map { p in (0..<16).map { gap(p, $0) } }
     private static let wave = (0..<64).map { Int(127.5 + 127.5 * sin(Double($0) * .pi / 32)) }
-    private static let lasting = ["shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "aurora": 240]
+    private static let lasting = ["shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "aurora": 240]
 
     private struct Wave { let key: Int; var start: Int; let colour: RGB; var done: Int; var line: [(Int, Int)] = [] }
     private var r = [Int](repeating: 0, count: 16), g = [Int](repeating: 0, count: 16), b = [Int](repeating: 0, count: 16)
@@ -67,7 +68,7 @@ final class LightShow {
             }
             spin += 1
             waves.append(w)
-        case "shockwave", "flood", "aurora":
+        case "rain", "shockwave", "flood", "aurora":
             waves.append(Wave(key: i, start: now, colour: colours[i], done: 1 << i))
             if name == "flood" { rest[i] = colours[i] }
         default: break
@@ -174,6 +175,15 @@ final class LightShow {
                 rest[i] = RGB(r: mixed(a.r, c.r), g: mixed(a.g, c.g), b: mixed(a.b, c.b))
             }
             return 200
+        case "rain":
+            for w in waves {
+                for (across, wait) in [(0, 0), (1, 120), (3, 240), (2, 360)] {          // a drop falls down each column, one after another
+                    let t = now - w.start - wait
+                    if t >= 0, t < 360 { put(t / 90 * 4 + ((w.key + across) & 3), w.colour) }
+                }
+            }
+            if let first = waves.first, now - first.start > 720 { waves.removeFirst() }
+            return 10
         default:
             spread(now, slow: 2, life: 700)
             return 16

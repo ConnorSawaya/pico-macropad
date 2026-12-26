@@ -7,7 +7,8 @@ import math
 import random
 
 FRAME_MS = 25
-SHOWS = ("shockwave", "fireworks", "lasers", "flood", "vortex", "disco", "equalizer", "aurora")
+SHOWS = ("shockwave", "fireworks", "lasers", "flood", "vortex", "disco", "equalizer", "aurora",
+         "rain")
 RING = (0, 1, 2, 3, 7, 11, 15, 14, 13, 12, 8, 4)  # keys round the outside
 CORE = (5, 6, 10, 9)                              # and round the middle
 VIVID = ((255, 0, 30), (255, 70, 0), (255, 170, 0), (120, 255, 0), (0, 255, 50), (0, 255, 190),
@@ -31,7 +32,7 @@ class Show:
         self.rest = list(colours)  # what each key glows with when nothing is happening
         self.waves, self.pops = [], []
         # how much light is left after each frame, out of 256
-        self.keep = {"shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "aurora": 240}[self.name]
+        self.keep = {"shockwave": 172, "fireworks": 222, "lasers": 190, "flood": 247, "vortex": 140, "disco": 256, "equalizer": 200, "rain": 205, "aurora": 240}[self.name]
 
     def press(self, i, now):
         self.r[i] = self.g[i] = self.b[i] = 255
@@ -52,7 +53,7 @@ class Show:
                     line.append((max(x, y) * 45, k))
             self.spin += 1
             self.waves.append([i, now, self.colours[i], line])
-        elif name in ("shockwave", "flood", "aurora"):
+        elif name in ("rain", "shockwave", "flood", "aurora"):
             self.waves.append([i, now, self.colours[i], 1 << i])
             if name == "flood":
                 self.rest[i] = self.colours[i]
@@ -203,3 +204,14 @@ class Show:
             m = WAVE[y * 9 - x * 5 + (t >> 1) & 63]
             rest[i] = ((ar * m + br * (255 - m) >> 8) * k >> 8, (ag * m + bg * (255 - m) >> 8) * k >> 8, (ab * m + bb * (255 - m) >> 8) * k >> 8)
         return 200
+
+    def rain(self, now):
+        for p, start, c, _ in self.waves:
+            for across, wait in ((0, 0), (1, 120), (3, 240), (2, 360)):  # a drop falls down each column, one after another
+                t = now - start - wait
+                if 0 <= t < 360:
+                    i = t // 90 * 4 + (p + across & 3)
+                    self.r[i], self.g[i], self.b[i] = c
+        if self.waves and now - self.waves[0][1] > 720:
+            self.waves.pop(0)
+        return 10
