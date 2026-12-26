@@ -100,7 +100,7 @@ private func scale(_ steps: [Int], _ root: Int, _ n: Int) -> Int { root + steps[
 extension Kit {
     static func named(_ id: String) -> Kit { all.first { $0.id == id } ?? all[0] }
 
-    static let all: [Kit] = [neon, chords, keys, organ, bells, marimba, harp, steel, flute, choir, strings, space, guitar, acid, tr808, club, lofi, arcade, scifi]
+    static let all: [Kit] = [neon, chords, keys, organ, bells, marimba, harp, steel, flute, choir, strings, space, guitar, acid, tr808, club, taiko, lofi, arcade, scifi]
 
     // MARK: Notes
 
@@ -473,6 +473,73 @@ extension Kit {
                 at += gap; gap = max(0.032, gap * 0.87); level = min(1, level + 0.06)
             }
             return hits
+        }
+    }
+
+    /// A big drum's skin. It rings at these odd steps above its lowest note.
+    private static func skin(_ s: Synth, _ hz: Double, decay: Double, slap: Double, length: Double) -> Sound {
+        var a = Osc(s.rate), b = Osc(s.rate), c = Osc(s.rate), stick = Filter(s.rate), thump = Filter(s.rate)
+        return s.mono(length) { t in
+            let bend = 1 + 0.28 * fall(t, 26)
+            let ring = a.sine(hz * bend) * fall(t, decay) + 0.42 * b.sine(hz * 1.59 * bend) * fall(t, decay * 1.9) + 0.24 * c.sine(hz * 2.14 * bend) * fall(t, decay * 2.6)
+            let hit = stick.run(s.noise(), 1100, 0.2).band * slap * fall(t, 60) + thump.run(s.noise(), 260).low * slap * fall(t, 16)
+            return tanh((ring + hit) * 1.5) * rise(t, 0.001)
+        }
+    }
+    private static func wood(_ s: Synth, _ hz: Double, _ speed: Double) -> Sound {
+        var a = Osc(s.rate), b = Osc(s.rate), tick = Filter(s.rate)
+        return s.mono(0.25) { t in (a.sine(hz) + 0.6 * b.sine(hz * 1.71) + tick.run(s.noise(), hz * 2, 0.3).band * fall(t, 200)) * fall(t, speed) * rise(t, 0.0008) }
+    }
+    private static func gong(_ s: Synth, _ seconds: Double) -> Sound {
+        let tones = [92.0, 136, 194, 254, 327, 453, 611], parts = tones.enumerated().map { (hz: $1, wait: 0.02 + 0.05 * Double($0), fade: 0.55 + 0.28 * Double($0)) }
+        var l = parts.indices.map { Osc(s.rate, Double($0) * 0.19) }, r = parts.indices.map { Osc(s.rate, Double($0) * 0.19 + 0.08) }, shine = Filter(s.rate)
+        return s.sound(seconds) { t in
+            var x = 0.0, y = 0.0
+            for (i, p) in parts.enumerated() { let k = rise(t, p.wait) * fall(t, p.fade); x += l[i].sine(p.hz) * k; y += r[i].sine(p.hz * 1.002) * k }       // the high tones bloom late
+            let hiss = shine.run(s.noise(), 3800, 0.2).band * 0.5 * rise(t, 0.25) * fall(t, 1.6)
+            return (x + hiss, y + hiss)
+        }
+    }
+
+    static let taiko = Kit(id: "taiko", name: "Taiko", symbol: "figure.taichi", hues: (-0.04, 0.09),
+                           labels: ["Boom", "Deep", "Low", "Mid", "High", "Rim", "Stick", "Clack", "Gong", "Chime", "Shaker", "Roll", "Slam", "Thunder", "Swell", "Double"], reverb: 30) { n, s in
+        switch n {
+        case 0: return skin(s, 48, decay: 2.6, slap: 0.7, length: 1.7)
+        case 1: return skin(s, 63, decay: 3.4, slap: 0.7, length: 1.3)
+        case 2: return skin(s, 86, decay: 4.6, slap: 0.8, length: 1.0)
+        case 3: return skin(s, 124, decay: 6.5, slap: 0.9, length: 0.8)
+        case 4: return skin(s, 196, decay: 9, slap: 1.0, length: 0.55)
+        case 5: return wood(s, 640, 34)
+        case 6: return wood(s, 1180, 42)
+        case 7: return wood(s, 1750, 55)
+        case 8: return gong(s, 5)
+        case 9: return metal(s, 5, 1.1, cut: 3000, pitch: 1.2, hiss: 0.05, bell: 1.4)
+        case 10:
+            var f = Filter(s.rate)
+            return s.mono(0.2) { t in f.run(s.noise(), 6200, 0.35).band * rise(t, 0.03) * fall(t - 0.03, 34) }
+        case 13:
+            var f = Filter(s.rate), g = Filter(s.rate), slow = Filter(s.rate)
+            return s.sound(3.2) { t in
+                let rumble = 0.55 + 2.4 * abs(slow.run(s.noise(), 7).low), cut = 90 + 900 * fall(t, 5), e = rise(t, 0.01) * fall(t, 1.1) * rumble
+                return (f.run(s.noise(), cut, 0.2).low * e, g.run(s.noise(), cut, 0.2).low * e)
+            }
+        case 14:
+            let g = gong(s, 1.8)
+            return Sound(l: g.l.reversed(), r: g.r.reversed())
+        default:                                           // several hits: a roll that speeds up, a slam, a double
+            var hits: [(at: Double, hz: Double, level: Double)] = []
+            switch n {
+            case 11: for i in 0..<14 { let k = Double(i); hits.append((1.15 * (1 - pow(1 - k / 14, 1.5)), 96, 0.4 + 0.045 * k)) }
+            case 12: hits = [(0, 48, 1), (0.012, 86, 0.9), (0.02, 640, 0.4)]
+            default: hits = [(0, 86, 0.8), (0.13, 63, 1)]
+            }
+            let count = Int(1.9 * s.rate)
+            var out = Sound(l: [Float](repeating: 0, count: count), r: [Float](repeating: 0, count: count))
+            for h in hits {
+                let one = h.hz > 500 ? wood(s, h.hz, 34) : skin(s, h.hz, decay: 300 / h.hz, slap: 0.8, length: 0.9), start = Int(h.at * s.rate)
+                for i in one.l.indices where start + i < count { out.l[start + i] += one.l[i] * Float(h.level); out.r[start + i] += one.r[i] * Float(h.level) }
+            }
+            return out
         }
     }
 
