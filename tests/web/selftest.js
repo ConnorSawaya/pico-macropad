@@ -14,7 +14,7 @@
     const layout = Data.parse(JSON.stringify(Data.starter("windows"))); layout.layers.push(Data.layer("Games")); layout.effect = "wave";
     Fake.plug(layout); Fake.busy = true; click("#hello [data-do=connect]"); await until(() => /Something else is using/.test(status()), "a message when the pad is busy"); Fake.busy = false; st.note = "";
     click("#connect"); await until(() => st.loaded, "the layout arrives"); ok(JSON.stringify(st.cfg) === JSON.stringify(layout) && $("#hello").hidden, "the pad's own layout is shown"); ok(Fake.sent.some(m => m.cmd === "hello" && m.open === false), "it tells the pad it can't open things");
-    st.asked = true;
+    st.asked = true; await wait(50); ok(document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth, `the page fits its window: ${document.documentElement.scrollWidth}x${document.documentElement.scrollHeight} in ${innerWidth}x${innerHeight}`);
     // a key: color, name, app, and saving through the drive
     click('[data-key="5"]'); click('#panel [data-do=color][data-arg="#FF0078"]'); ok(key(5).color === "#FF0078", "a swatch colors the key"); type("#name", "Spot <img src=x onerror=boom()>"); click('#panel [data-do=kind][data-arg=app]'); type('[data-set="a.name"]', "Spotify"); type("#name", "Tunes <b>&");
     ok(key(5).tap.type === "app" && key(5).tap.name === "Spotify", "an app action"); ok($('[data-key="5"] .name').textContent === "Tunes <b>&" && !$("#keys b, #keys img"), "names are text, never page code");
