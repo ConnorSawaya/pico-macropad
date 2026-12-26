@@ -12,7 +12,7 @@
 - **Opens things instantly.** While the app runs, even with its window closed, it opens apps for the pad right away. Without the app, the pad types the name into Spotlight instead.
 - **Layers.** Up to 6 sets of 16 keys.
 - **Lights.** A color for every key, 8 themes and 6 effects.
-- **Music mode.** The keys become an instrument with 16 sounds, 7 beats and 8 light shows.
+- **Music mode.** The keys become an instrument with 20 sounds, 11 beats and 12 light shows.
 - **Remembers everything itself.** Settings are stored on the pad, so your shortcuts work on any Mac you plug it into.
 
 ## The Mac app
@@ -25,19 +25,21 @@ Click a key, pick what it does, and the real pad changes right away. Press a key
 
 ## Music mode
 
-![The app's Music tab: every key shows its note, next to a grid of 16 sounds and 8 light shows](docs/app-music.png)
+![The app's Music tab: every key shows its note, next to a grid of 20 sounds](docs/app-music.png)
 
-The Mac makes the sound and the pad makes the light. All 16 sounds are synthesized by the app, with no recordings: Neon, Chords, Keys, Bells, Marimba, Harp, Steel Drum, Choir, Space, Guitar, Acid, 808, Club, Lo-Fi, Arcade and Sci-Fi.
+The Mac makes the sound and the pad makes the light. All 20 sounds are synthesized by the app, with no recordings: Neon, Chords, Keys, Organ, Bells, Marimba, Harp, Steel Drum, Flute, Choir, Strings, Space, Guitar, Acid, 808, Club, Taiko, Lo-Fi, Arcade and Sci-Fi.
 
 Turn on a beat to play along with, or the arpeggio to have held keys play one after another in time.
+
+![The app playing the Taiko drums with the Comet light show and the Funk beat](docs/app-beats.png)
 
 On the pad, hold these for about a second:
 
 - **All 4 corner keys** to go back to your shortcuts
 - **The 4 middle keys** for the next sound
 
-![The eight light shows, animated: Shockwave, Fireworks, Lasers, Flood, Vortex, Disco, Equalizer and Aurora](docs/light-shows.webp)
-<p align="center"><sub>The eight light shows, drawn by the same code that runs on the pad</sub></p>
+![The twelve light shows, animated: Shockwave, Fireworks, Lasers, Flood, Vortex, Disco, Equalizer, Aurora, Rain, Comet, Flip and Snake](docs/light-shows.webp)
+<p align="center"><sub>The twelve light shows, drawn by the same code that runs on the pad</sub></p>
 
 ## The case
 
