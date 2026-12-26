@@ -5,13 +5,45 @@ on:
 permissions:
   contents: read
 jobs:
-  pad:
-    name: Pad software
+  linux:
+    name: Pad software and web app (Linux)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - run: vendor/get.sh
       - run: python3 tests/test_macropad.py
+      - name: Web app in Chrome
+        run: node tests/web/browser.mjs
+  windows:
+    name: Installer and web app (Windows)
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install onto a pretend pad
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory boot, pad | Out-Null
+          powershell -ExecutionPolicy Bypass -File install.ps1 -Boot "$PWD\boot" -Pad "$PWD\pad"
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem -Recurse boot, pad | Select-Object Length, FullName | Format-Table -AutoSize
+          foreach ($f in 'boot\firmware.uf2', 'pad\code.py', 'pad\shows.py', 'pad\config.json', 'pad\lib\adafruit_hid\keyboard.py') { if (-not (Test-Path $f)) { throw "$f is missing" } }
+          Set-Content pad\config.json 'mine'
+          powershell -ExecutionPolicy Bypass -File install.ps1 -Boot "$PWD\none" -Pad "$PWD\pad"
+          if ($LASTEXITCODE -or (Get-Content pad\config.json) -ne 'mine') { throw 'a second install must keep the settings' }
+          powershell -ExecutionPolicy Bypass -File install.ps1 -Boot "$PWD\none" -Pad "$PWD\none" -Wait 2
+          if (-not $LASTEXITCODE) { throw 'it should complain when there is no pad' }
+          exit 0
+      - name: Pad software
+        run: python tests/test_macropad.py
+      - name: Web app in Edge
+        run: node tests/web/browser.mjs pictures
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-pictures
+          path: pictures
   mac:
     name: Mac app (${{ matrix.machine }})
     strategy:
