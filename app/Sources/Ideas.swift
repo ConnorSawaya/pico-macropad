@@ -11,33 +11,37 @@ struct Idea: Identifiable {
             Action(type: "keys", codes: mods + [HID.keys.first { $0.name == key }!.code])
         }
         func group(_ g: String, _ items: [(String, Action)]) -> [Idea] { items.map { Idea(group: g, name: $0.0, action: $0.1) } }
-        return group("Mac", [
+        return [group("Mac", [
             ("Spotlight", k("Space", cmd)), ("Mission Control", k("↑", ctl)), ("App windows", k("↓", ctl)),
             ("Next desktop", k("→", ctl)), ("Previous desktop", k("←", ctl)), ("Switch app", k("Tab", cmd)),
             ("Next window", k("`", cmd)), ("Hide app", k("H", cmd)), ("Minimize", k("M", cmd)), ("Close window", k("W", cmd)),
             ("Quit app", k("Q", cmd)), ("Force Quit menu", k("Esc", opt, cmd)), ("Full screen", k("F", ctl, cmd)),
             ("Lock screen", k("Q", ctl, cmd)), ("Emoji picker", k("Space", ctl, cmd)), ("App settings", k(",", cmd)),
-        ]) + group("Music mode", [("Music mode", Action(type: "music"))] + ["808", "neon", "keys", "guitar", "arcade"].map { ("Play " + Kit.named($0).name, Action(type: "music", name: $0)) })
-        + group("Screenshots", [
+        ]), group("Music mode", [("Music mode", Action(type: "music"))] + ["808", "neon", "keys", "guitar", "arcade"].map { ("Play " + Kit.named($0).name, Action(type: "music", name: $0)) }), group("Screenshots", [
             ("Whole screen", k("3", sh, cmd)), ("Pick an area", k("4", sh, cmd)), ("Record screen", k("5", sh, cmd)),
             ("Copy an area", k("4", ctl, sh, cmd)),
-        ]) + group("Editing", [
+        ]), group("Editing", [
             ("Copy", k("C", cmd)), ("Cut", k("X", cmd)), ("Paste", k("V", cmd)), ("Paste plain text", k("V", opt, sh, cmd)),
             ("Undo", k("Z", cmd)), ("Redo", k("Z", sh, cmd)), ("Select all", k("A", cmd)), ("Find", k("F", cmd)), ("Save", k("S", cmd)),
             ("Bold", k("B", cmd)), ("Italic", k("I", cmd)), ("Print", k("P", cmd)),
-        ]) + group("Browser", [
+        ]), group("Browser", [
             ("New tab", k("T", cmd)), ("Reopen closed tab", k("T", sh, cmd)), ("Private window", k("N", sh, cmd)),
             ("Next tab", k("Tab", ctl)), ("Previous tab", k("Tab", ctl, sh)), ("Address bar", k("L", cmd)),
             ("Reload", k("R", cmd)), ("Back", k("[", cmd)), ("Forward", k("]", cmd)), ("Developer tools", k("I", opt, cmd)),
             ("Zoom in", k("=", cmd)), ("Zoom out", k("-", cmd)),
-        ]) + group("VS Code", [
+        ]), group("VS Code", [
             ("Command palette", k("P", sh, cmd)), ("Open file by name", k("P", cmd)), ("Terminal", k("`", ctl)),
             ("Comment line", k("/", cmd)), ("Format file", k("F", sh, opt)), ("Start debugging", k("F5")),
             ("Go to definition", k("F12")), ("Search everywhere", k("F", sh, cmd)), ("Rename symbol", k("F2")), ("Toggle sidebar", k("B", cmd)),
-        ]) + group("Xcode", [
+        ]), group("Blender", [
+            ("Render image", k("F12")), ("Search", k("F3")), ("Edit mode", k("Tab")), ("Move", k("G")), ("Rotate", k("R")), ("Scale", k("S")),
+            ("Duplicate", k("D", sh)), ("X-ray", k("Z", opt)),
+        ]), group("KiCad PCB", [
+            ("Route track", k("X")), ("Place via", k("V")), ("Route differential pair", k("6")), ("Next track width", k("W")), ("Rotate", k("R")),
+            ("Flip to other side", k("F")), ("Fill all zones", k("B")), ("Properties", k("E")),
+        ]), group("Xcode", [
             ("Run", k("R", cmd)), ("Stop", k(".", cmd)), ("Build", k("B", cmd)), ("Test", k("U", cmd)), ("Clean build", k("K", sh, cmd)),
-        ]) + group("Mouse", HID.mouse.map { ($0.name, Action(type: "mouse", code: $0.code)) })
-        + group("Media", HID.media.map { ($0.name, Action(type: "media", code: $0.code)) })
+        ]), group("Mouse", HID.mouse.map { ($0.name, Action(type: "mouse", code: $0.code)) }), group("Media", HID.media.map { ($0.name, Action(type: "media", code: $0.code)) })].flatMap { $0 }
     }()
 }
 
