@@ -179,7 +179,7 @@ extension Kit {
         func run(_ notes: [Int], _ gap: Double, _ long: Double) -> [(Double, Int, Double)] { notes.enumerated().map { (Double($0) * gap, $1, long) } }
         switch id {
         case "chords": return [(0, 0, 0.55), (0.6, 1, 0.55), (1.2, 2, 0.55), (1.8, 3, 1.0)]
-        case "space", "choir": return [(0, 0, 2.6), (0.25, 5, 2.3), (0.5, 7, 2.0), (0.75, 9, 1.8)]
+        case "space", "choir", "strings": return [(0, 0, 2.6), (0.25, 5, 2.3), (0.5, 7, 2.0), (0.75, 9, 1.8)]
         case "acid": return [(0, 0, 0.12), (0.16, 0, 0.12), (0.32, 5, 0.3), (0.64, 0, 0.12), (0.8, 3, 0.12), (0.96, 8, 0.9)]
         case "guitar": return [(0, 0, 0.35), (0.4, 1, 0.18), (0.6, 2, 0.5), (1.15, 1, 0.18), (1.35, 0, 0.8)]
         case "organ":

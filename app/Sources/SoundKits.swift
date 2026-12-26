@@ -100,7 +100,7 @@ private func scale(_ steps: [Int], _ root: Int, _ n: Int) -> Int { root + steps[
 extension Kit {
     static func named(_ id: String) -> Kit { all.first { $0.id == id } ?? all[0] }
 
-    static let all: [Kit] = [neon, chords, keys, organ, bells, marimba, harp, steel, choir, space, guitar, acid, tr808, club, lofi, arcade, scifi]
+    static let all: [Kit] = [neon, chords, keys, organ, bells, marimba, harp, steel, choir, strings, space, guitar, acid, tr808, club, lofi, arcade, scifi]
 
     // MARK: Notes
 
@@ -216,6 +216,25 @@ extension Kit {
             for (i, p) in pipes.enumerated() { x += o[i].sine(f * p.0 * bend) * p.1 }
             let v = tanh(x * 0.5) * rise(t, 0.004) * fall(t - 6, 1.6) + click.run(s.noise(), 2600, 0.3).band * 0.2 * fall(t, 160)
             return (v * (1 + 0.28 * sin(turn)), v * (1 - 0.28 * sin(turn)))
+        }
+    }
+
+    static let strings = Kit(id: "strings", name: "Strings", symbol: "theatermasks.fill", hues: (0.96, 1.12), labels: (0..<16).map { note(scale(minor, 45, $0)) },
+                             release: 0.45, reverb: 40) { n, s in
+        let f = Synth.hz(Double(scale(minor, 45, n))), players = [-9.0, -4, 3, 8].map { pow(2, $0 / 1200) }
+        var l = players.indices.map { Osc(s.rate, Double($0) * 0.23) }, r = players.indices.map { Osc(s.rate, Double($0) * 0.41 + 0.1) }, middle = Osc(s.rate, 0.6)
+        var sl = Filter(s.rate), sr = Filter(s.rate), wood = Filter(s.rate), woodR = Filter(s.rate)
+        return s.sound(7) { t in
+            let solo = middle.saw(f)
+            var a = solo * 1.6, b = solo * 1.6
+            for (i, p) in players.enumerated() {          // nobody's hand shakes at quite the same speed
+                let sway = 1 + 0.004 * sin(2 * .pi * (5.1 + Double(i) * 0.23) * t + Double(i) * 1.9) * rise(t - 0.2, 0.6)
+                a += l[i].saw(f * p * sway); b += r[i].saw(f / p * sway)
+            }
+            // The bow bites, then the tone opens up. The wooden body adds warmth.
+            let cut = 600 + f * 2.6 + 900 * rise(t, 0.35), e = rise(t, 0.08) * fall(t - 4, 0.9)
+            let x = sl.run(a, cut, 0.1).low, y = sr.run(b, cut, 0.1).low
+            return ((x + 0.5 * wood.run(x, 450, 0.3).band) * e, (y + 0.5 * woodR.run(y, 470, 0.3).band) * e)
         }
     }
 
