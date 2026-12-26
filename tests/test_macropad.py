@@ -232,6 +232,8 @@ for msgs in ([], [(.2, {"cmd": "hello", "open": False})]):
 assert play((8, 1, 1.1), msgs=[(.2, {"cmd": "hello", "open": False})])[0] == [(CMD, SPACE), "Brave Browser", (ENTER,)]       # a Mac with the web app
 s, log = play(TAP, cfg=win({"type": "music"}), msgs=[(.2, {"cmd": "hello", "open": False})]); assert s == [] and '@@open {"type": "music"}' in log   # the web app can do music mode
 s, log = play(TAP, cfg=win({"type": "shortcut", "name": "x"})); assert s == [] and any("app running" in l for l in log)
+WIN = json.loads((ROOT / "device/config-windows.json").read_text())
+sent_by = [play((k, 1, 1.1), cfg=WIN)[0] for k in range(16)]; assert all(sent_by) and sent_by[0] == [(0xE0, 6)] and sent_by[9] == [(CMD,), "Microsoft Edge", (ENTER,)] and WIN["system"] == "windows", sent_by
 s, log = play(TAP, msgs=[(.2, {"cmd": "set", "top": {"system": "windows"}}), (.4, {"cmd": "key", "l": 0, "k": 0, "v": {"color": "#000000", "tap": {"type": "app", "name": "Edge"}, "hold": none}})]); assert s == [(CMD,), "Edge", (ENTER,)]
 # still exact after 60 days plugged in
 START = 60 * 86400.0

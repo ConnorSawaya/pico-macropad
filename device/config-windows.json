@@ -1,0 +1,244 @@
+{
+ "version": 1,
+ "brightness": 6,
+ "effect": "static",
+ "speed": 4,
+ "fade": true,
+ "pressed": "#FFFFFF",
+ "sleep_min": 0,
+ "hold_ms": 400,
+ "spotlight_ms": 700,
+ "rotate": 0,
+ "natural": false,
+ "system": "windows",
+ "layers": [
+  {
+   "name": "Main",
+   "keys": [
+    {
+     "name": "Copy",
+     "color": "#003CFF",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       224,
+       6
+      ]
+     },
+     "hold": {
+      "type": "keys",
+      "codes": [
+       224,
+       27
+      ]
+     }
+    },
+    {
+     "name": "Paste",
+     "color": "#003CFF",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       224,
+       25
+      ]
+     },
+     "hold": {
+      "type": "keys",
+      "codes": [
+       227,
+       25
+      ]
+     }
+    },
+    {
+     "name": "Undo",
+     "color": "#003CFF",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       224,
+       29
+      ]
+     },
+     "hold": {
+      "type": "keys",
+      "codes": [
+       224,
+       28
+      ]
+     }
+    },
+    {
+     "name": "Screenshot",
+     "color": "#003CFF",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       227,
+       225,
+       22
+      ]
+     },
+     "hold": {
+      "type": "keys",
+      "codes": [
+       227,
+       15
+      ]
+     }
+    },
+    {
+     "name": "Previous",
+     "color": "#A000FF",
+     "tap": {
+      "type": "media",
+      "code": 182
+     },
+     "hold": {
+      "type": "media",
+      "code": 234,
+      "repeat": true
+     }
+    },
+    {
+     "name": "Play / Pause",
+     "color": "#A000FF",
+     "tap": {
+      "type": "media",
+      "code": 205
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Next",
+     "color": "#A000FF",
+     "tap": {
+      "type": "media",
+      "code": 181
+     },
+     "hold": {
+      "type": "media",
+      "code": 233,
+      "repeat": true
+     }
+    },
+    {
+     "name": "Mute",
+     "color": "#A000FF",
+     "tap": {
+      "type": "media",
+      "code": 226
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Files",
+     "color": "#00C828",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       227,
+       8
+      ]
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Edge",
+     "color": "#00C828",
+     "tap": {
+      "type": "app",
+      "name": "Microsoft Edge"
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Notepad",
+     "color": "#00C828",
+     "tap": {
+      "type": "app",
+      "name": "Notepad"
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Calculator",
+     "color": "#00C828",
+     "tap": {
+      "type": "app",
+      "name": "Calculator"
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Save",
+     "color": "#FF5A00",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       224,
+       22
+      ]
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Find",
+     "color": "#FF5A00",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       224,
+       9
+      ]
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Comment",
+     "color": "#FF5A00",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       224,
+       56
+      ]
+     },
+     "hold": {
+      "type": "none"
+     }
+    },
+    {
+     "name": "Run",
+     "color": "#FF5A00",
+     "tap": {
+      "type": "keys",
+      "codes": [
+       62
+      ]
+     },
+     "hold": {
+      "type": "none"
+     }
+    }
+   ]
+  }
+ ]
+}
