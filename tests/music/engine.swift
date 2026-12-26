@@ -44,6 +44,31 @@ for kit in Kit.all {
     check(tail < 0.02, "\(kit.id) keeps ringing"); check(peak(one, 0, 0.49) == 0, "\(kit.id) not silent before"); check(mash.levels.max()! > 120, "\(kit.id) levels low")
 
 }
+/// How far a sound is from the note on its label, in hundredths of a half step.
+func offTune(_ s: Sound, _ label: String) -> Double? {
+    let names = ["C": 0, "C♯": 1, "D": 2, "E♭": 3, "E": 4, "F": 5, "F♯": 6, "G": 7, "A♭": 8, "A": 9, "B♭": 10, "B": 11]
+    guard let octave = label.last?.wholeNumberValue, let n = names[String(label.dropLast())] else { return nil }
+    let from = Int(0.05 * rate), count = min(s.l.count - from, Int(rate)), note = Synth.hz(Double(n + 12 * (octave + 1)))
+    var best = (0.0, 0.0)
+    for cents in stride(from: -72.0, through: 72, by: 4) {          // how strongly each pitch near the note is there
+        let turn = 2 * .pi * note * pow(2, cents / 1200) / rate, c = 2 * cos(turn)
+        var a = 0.0, b = 0.0
+        for i in 0..<count {
+            let x = Double(s.l[from + i] + s.r[from + i]) * (0.5 - 0.5 * cos(2 * .pi * Double(i) / Double(count))) + c * a - b
+            b = a; a = x
+        }
+        let power = a * a + b * b - c * a * b
+        if power > best.0 { best = (power, cents) }
+    }
+    return best.1
+}
+for kit in Kit.all where kit.id != "chords" {                          // chord names like G6 look like notes
+    let off = zip(kit.render(rate: rate), kit.labels).compactMap { s, l in offTune(s, l).map { (l, $0) } }
+    if let worst = off.max(by: { abs($0.1) < abs($1.1) }) {
+        print(String(format: "%-8@ %2d notes, at most %2.0f cents off", kit.id as NSString, off.count, abs(worst.1)))
+        check(abs(worst.1) <= 20, "\(kit.id) \(worst.0) is \(worst.1) cents off")
+    }
+}
 print("beat       tempo  bars kept in time (ms off, worst)  peak  loudness  levels")
 for b in Beat.all.dropFirst() {
     let c = SoundCore(), kit = Kit.named("keys"); c.load(setup(kit, b), keys: slots(kit), drums: slots(Kit.named(b.kit), b.sounds), rows: rows(b))
