@@ -1,0 +1,5 @@
+# Big exported files: skip them in diffs, and don't count them as code.
+*.step -diff linguist-generated
+*.stl binary
+*.3mf binary
+app/MacroPad.icon/** linguist-generated
