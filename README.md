@@ -85,6 +85,10 @@ This puts **Macro Pad** in your Applications folder and opens it. If macOS asks 
 
 See [`case/`](case).
 
+## Make it yours
+
+- [Make your own sounds and light shows](docs/make-your-own.md), with an example of each
+
 ## How it works
 
 | Folder | What's inside |
